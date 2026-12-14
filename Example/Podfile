@@ -7,6 +7,6 @@ platform :ios, '13.0'
 target 'AppLovinDemo_oc' do
   pod 'AppLovinSDK'
   pod 'Adjust'
-  pod 'OpAdxSdk', '2.16.0'
-  pod 'ALMAXOperaSDKAdapter', '2.16.0.0'
+  pod 'OpAdxSdk', :git => 'https://github.com/operaads/iOS-sdk.git', :tag => '2.16.1'
+  pod 'ALMAXOperaSDKAdapter', :git => 'https://github.com/operaads/ALMAXOperaSDKAdapter.git', :tag => '2.16.1.0'
 end
