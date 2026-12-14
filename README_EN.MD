@@ -42,7 +42,7 @@ Notes:
 
 ### Going forward: moving to Swift Package Manager
 
-As the CocoaPods ecosystem no longer receives updates, Opera Ads iOS SDK is gradually moving to **Swift Package Manager**. `OpAdxSdk` already supports SPM (see [iOS-sdk](https://github.com/operaads/iOS-sdk)). SPM support for the adapters will be provided in a future release and documented in this README; until then, please use the git references above.
+As the CocoaPods ecosystem no longer receives updates, Opera Ads iOS SDK is gradually moving to **Swift Package Manager**. **This adapter supports SPM since `2.16.1.0`** (SPM version `2.16.100`; see the mapping in [Installation > Swift Package Manager](#swift-package-manager-recommended) below). New integrations, and projects that can migrate, are recommended to use SPM; the CocoaPods git reference approach remains maintained during the transition.
 
 
 ## Overview
@@ -64,6 +64,56 @@ ALMAXOperaSDKAdapter is a custom mediation adapter that enables seamless integra
 - Xcode 16.0+
 
 ## Installation
+
+### Swift Package Manager (Recommended)
+
+Swift Package Manager is supported since `2.16.1.0`.
+
+#### Version mapping
+
+SPM only supports three-part semantic versions (`x.y.z`), while the adapter keeps its four-part version `A.B.C.D` (the first three parts are the required OpAdxSdk version, the fourth is the adapter's own revision). Following the approach of Google Mobile Ads' official adapters, the SPM version is mapped as **`A.B.(C×100+D)`**:
+
+| Adapter version (CocoaPods tag) | SPM version (SPM tag) | Required OpAdxSdk |
+|---|---|---|
+| `2.16.1.0` | `2.16.100` | `2.16.1` |
+| `2.16.1.1` (example) | `2.16.101` | `2.16.1` |
+| `2.17.0.0` (example) | `2.17.0` | `2.17.0` |
+
+Both tags point to the same xcframework; SPM simply ignores the four-part tags.
+
+#### Add in Xcode
+
+1. Select **File > Add Package Dependencies...**
+2. Enter the repository URL:
+   ```
+   https://github.com/operaads/ALMAXOperaSDKAdapter
+   ```
+3. Set Dependency Rule to **Exact Version** and enter `2.16.100`
+4. Add `ALMAXOperaSDKAdapter` to your app target. `OpAdxSdk` (pinned to `2.16.1`) and the AppLovin MAX SDK (`AppLovinSDK`) are pulled in automatically as dependencies — **no need to add them separately**
+5. Add **`-ObjC`** to your app target's **Build Settings > Other Linker Flags** (required)
+
+#### Add in Package.swift
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/operaads/ALMAXOperaSDKAdapter", exact: "2.16.100")
+],
+targets: [
+    .target(
+        name: "YourApp",
+        dependencies: [
+            .product(name: "ALMAXOperaSDKAdapter", package: "ALMAXOperaSDKAdapter")
+        ]
+    )
+]
+```
+
+#### Notes
+
+- **`-ObjC` is required**: the adapter is a static library loaded by AppLovin MAX by class name at runtime and is never referenced directly in code. Without `-ObjC` the linker strips the adapter classes, AppLovin MAX cannot find the Opera adapter at runtime, and ads will not fill.
+- **AppLovin MAX SDK version range**: SPM pulls `AppLovinSDK` from [AppLovin-MAX-Swift-Package](https://github.com/AppLovin/AppLovin-MAX-Swift-Package) within `12.0.0 ..< 14.0.0`. If your project already adds the AppLovin MAX SDK via SPM, its version must fall within this range.
+- **Do not mix CocoaPods and SPM**: each SDK (OpAdxSdk, the AppLovin MAX SDK, this adapter) must be integrated in only one way, otherwise you will get duplicate symbols.
+- **Migrating from CocoaPods**: remove `OpAdxSdk` and `ALMAXOperaSDKAdapter` from your `Podfile` (and the AppLovin MAX SDK too if you move it to SPM), run `pod install`, then add the SPM dependency as above. `-ObjC` may previously have come from the CocoaPods xcconfig, so add it to your app target manually after migrating.
 
 ### CocoaPods
 
@@ -418,6 +468,7 @@ The adapter uses `OpAdxNativeAdView` to render native ads, including the followi
 ### 2.16.1.0 (2026-12-14)
 - Upgraded OpAdxSdk dependency to 2.16.1
 - CocoaPods Trunk is read-only; CocoaPods integration now uses git references (see "Important" at the top)
+- Added Swift Package Manager support; SPM version is `2.16.100`
 
 ### 2.16.0.0 (2026-11-26)
 - Upgraded OpAdxSdk dependency to 2.16.0
